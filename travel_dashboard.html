@@ -1,0 +1,786 @@
+<style>
+:root{--font-sans:'Segoe UI Variable Text','Segoe UI','Helvetica Neue',Arial,Calibri,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);background:radial-gradient(circle at 15% -10%,#EAF3FF 0%,transparent 42%),radial-gradient(circle at 90% 0%,#E9FFF7 0%,transparent 35%),linear-gradient(180deg,#F8FAFD 0%,#F3F7FC 100%)}
+.page{padding:1.5rem 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.65);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(48,74,112,.08)}
+.topbar h1{font-size:18px;font-weight:600;letter-spacing:.1px}
+.upload-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:2rem;text-align:center;cursor:pointer;transition:background .15s;margin-bottom:1.5rem}
+.upload-zone:hover{background:var(--color-background-secondary)}
+.upload-zone p{font-size:14px;color:var(--color-text-secondary);margin-top:.5rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem}
+.metric{background:linear-gradient(160deg,rgba(255,255,255,.92) 0%,rgba(242,247,255,.96) 100%);border:1px solid rgba(126,157,203,.2);border-radius:14px;padding:1rem;box-shadow:0 10px 24px rgba(55,86,126,.08)}
+.metric .label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.metric .value{font-size:24px;font-weight:700;letter-spacing:.1px;color:#1D3A64;text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.metric .sub{font-size:12px;color:var(--color-text-tertiary);margin-top:2px}
+.section{background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(248,251,255,.9) 100%);border:0.5px solid rgba(148,175,210,.25);border-radius:16px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 10px 28px rgba(45,71,105,.08)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.section-head h2{font-size:15px;font-weight:600;letter-spacing:.05px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters select{font-size:13px;padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+table{width:100%;font-size:13px;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--color-text-secondary);padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sport-group{margin-bottom:14px}
+.sport-group-title{font-size:12px;font-weight:700;color:#1D3A64;margin-bottom:6px;letter-spacing:.1px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.legend-item{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:999px;padding:3px 8px}
+.legend-swatch{width:10px;height:10px;border-radius:50%;display:inline-block}
+.split-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.split-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid rgba(104,128,164,.25);background:#fff}
+.split-dot{width:10px;height:10px;border-radius:50%}
+.sport-mix-card{background:linear-gradient(180deg,#FFFFFF 0%,#F4F8FF 100%);border:1px solid rgba(120,148,187,.2);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.sport-mix-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.sport-mix-name{font-size:14px;font-weight:800;color:#173A66;letter-spacing:.1px}
+.sport-mix-total{font-size:15px;color:#0F2F53;font-weight:800;background:linear-gradient(180deg,#FFFFFF 0%,#E4EEFF 100%);border:1px solid rgba(74,112,167,.38);border-radius:999px;padding:3px 10px;box-shadow:0 2px 10px rgba(46,90,148,.16)}
+.split-track{display:flex;height:20px;border-radius:999px;overflow:hidden;background:#E9EEF7;box-shadow:inset 0 0 0 1px rgba(90,116,153,.15)}
+.split-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.split-rec{background:linear-gradient(90deg,#2A8A63,#3CBB86)}
+.split-non{background:linear-gradient(90deg,#2E6BAE,#5494DB)}
+.sport-mix-meta{display:flex;justify-content:space-between;font-size:12px;color:#2E537D;margin-top:8px;font-weight:600}
+.cat-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cat-summary{font-size:12px;color:#4F6789}
+.coach-checkbox-list{display:flex;gap:8px;flex-wrap:wrap;max-width:900px}
+.coach-check-option{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#FFFFFF 0%,#F2F7FF 100%);border:1px solid rgba(126,154,195,.28);border-radius:999px;padding:5px 10px;font-size:12px;color:#23476F}
+.coach-check-option input{accent-color:#2E6BAE}
+.cat-profiles{display:grid;grid-template-columns:1fr;gap:12px}
+.cat-profile-card{background:linear-gradient(180deg,#FFFFFF 0%,#F7FAFF 100%);border:1px solid rgba(126,154,195,.26);border-radius:14px;padding:12px}
+.cat-profile-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cat-profile-name{font-size:13px;font-weight:700;color:#1E3F68}
+.cat-profile-total{font-size:12px;color:#2C5785;font-weight:600}
+.cat-profile-viz{display:grid;grid-template-columns:minmax(230px,320px) 1fr;gap:14px;align-items:start}
+.cat-pie-wrap{background:linear-gradient(180deg,#FFFFFF 0%,#F3F8FF 100%);border:1px solid rgba(126,154,195,.24);border-radius:12px;padding:10px}
+.cat-pie-title{font-size:12px;color:#31557F;font-weight:700;margin-bottom:8px}
+.coach-hier-table .sport-parent-row td{background:linear-gradient(180deg,#DCEBFF 0%,#CFE3FF 100%);font-weight:800;color:#12365D;border-top:1px solid rgba(86,124,175,.6);border-bottom:1px solid rgba(98,137,190,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(150,179,219,.35)}
+.coach-hier-table .sport-parent-row td:first-child{border-left:4px solid #2D67A8}
+.coach-hier-table .coach-child-row td{background:linear-gradient(180deg,#F6FAFF 0%,#EFF5FF 100%);font-weight:600;color:#23476F;border-bottom:1px solid rgba(130,159,198,.28)}
+.coach-hier-table .coach-child-row td:first-child{border-left:2px solid rgba(80,123,178,.55)}
+.coach-child-name{padding-left:18px;display:inline-block;color:#2E4D76}
+.coach-child-name::before{content:'\21B3';margin-right:6px;color:#6A8CB8}
+.coach-hier-table .report-grandchild-row td{background:#FBFDFF}
+.report-grandchild-name{padding-left:40px;display:inline-block;color:#415F86}
+.report-grandchild-name::before{content:'\21B3';margin-right:6px;color:#8AA3C5}
+.pct-cell{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.pct-mini{width:66px;height:8px;background:#E7EDF7;border-radius:99px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(120,143,177,.25)}
+.pct-mini-fill{height:100%;background:linear-gradient(90deg,#2E6BAE,#4F90D3)}
+.bar-label{font-size:13px;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-primary)}
+.bar-track{flex:1;height:22px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden;position:relative;padding:3px}
+.bar-fill{height:100%;border-radius:99px;transition:width .4s;box-shadow:inset 0 -1px 2px rgba(0,0,0,.2),0 0 0 1px rgba(255,255,255,.2);display:flex;align-items:center;justify-content:flex-end;min-width:max-content;padding-right:8px}
+.bar-data-label{font-size:11px;color:#FFFFFF;font-weight:700;letter-spacing:.1px;white-space:nowrap;-webkit-text-stroke:0.55px rgba(10,28,52,.85);paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 1px rgba(9,22,40,.8)}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.tabs{display:flex;gap:4px;margin-bottom:1rem}
+.tab{font-size:13px;padding:5px 12px;border-radius:var(--border-radius-md);border:0.5px solid transparent;cursor:pointer;background:none;color:var(--color-text-secondary)}
+.tab.active{border-color:rgba(87,122,170,.45);background:linear-gradient(160deg,#FFFFFF 0%,#EAF2FF 100%);color:#15345A;font-weight:600;box-shadow:0 6px 14px rgba(66,95,136,.13)}
+.empty{text-align:center;padding:2.5rem 0;color:var(--color-text-tertiary);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:99px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);margin:2px}
+input[type=file]{display:none}
+.import-btn{font-size:13px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer}
+.import-btn:hover{background:var(--color-background-tertiary)}
+.demo-btn{font-size:13px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;margin-left:8px}
+.tag-coach{background:#EEF2FF;color:#3730A3}
+.tag-sport{background:#E1F5EE;color:#0F6E56}
+.clear-btn{font-size:12px;color:var(--color-text-tertiary);cursor:pointer;padding:4px 8px;border:none;background:none;text-decoration:underline}
+.amount-pop{font-weight:700;color:#173A66;text-align:right;background:linear-gradient(160deg,#FFFFFF 0%,#EAF3FF 100%);border:1px solid rgba(116,149,196,.3);border-radius:10px;padding:3px 7px;display:inline-block;min-width:90px}
+@media (max-width:768px){
+  .topbar{padding:12px}
+  .metric .value{font-size:20px}
+  .cat-profile-viz{grid-template-columns:1fr}
+  .bar-label{min-width:96px}
+  .bar-track{height:20px;padding:2px}
+  .bar-data-label{font-size:10px}
+}
+</style>
+
+<div class="page">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Travel expense dashboard for reviewing coach spending by trip, sport, and category</h2>
+
+  <div class="topbar">
+    <h1><i class="ti ti-report-money" aria-hidden="true" style="margin-right:6px;font-size:18px;vertical-align:-2px"></i>Travel Expense Tracker</h1>
+    <div style="display:flex;align-items:center">
+      <label class="import-btn" for="fileInput"><i class="ti ti-upload" aria-hidden="true" style="margin-right:5px;vertical-align:-1px"></i>Import xlsx / csv</label>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+    </div>
+  </div>
+
+  <div id="uploadZone" class="upload-zone">
+    <i class="ti ti-table-import" aria-hidden="true" style="font-size:32px;color:var(--color-text-tertiary)"></i>
+    <p>Drop your expense report file here, or use the import button above</p>
+    <p style="font-size:12px;margin-top:6px">Auto-detects sheet and header row. Looks for Trip/Coach/Sport/Category/Amount columns and cleans $ values automatically.</p>
+  </div>
+
+  <div id="dashboard" style="display:none">
+    <div class="metrics" id="metrics"></div>
+
+    <div class="tabs">
+      <button id="tabPrimary" class="tab active" onclick="showTab('byCoach',this)">By coach</button>
+      <button id="tabSecondary" class="tab" onclick="showTab('bySport',this)">By sport</button>
+      <button id="tabCategory" class="tab" onclick="showTab('byCategory',this)">By category</button>
+      <button id="tabDetail" class="tab" onclick="showTab('trips',this)">Trip detail</button>
+    </div>
+
+    <div id="byCoach" class="tabpanel">
+      <div class="section">
+        <div class="section-head">
+          <h2 id="headingPrimary">Coach spend by sport</h2>
+          <div class="filters">
+            <select id="coachSportFilter" onchange="renderCoach()"><option value="">All sports</option></select>
+          </div>
+        </div>
+        <div id="coachSportTable"></div>
+      </div>
+      <div class="section">
+        <div class="section-head"><h2 id="headingPrimaryBreakdown">Category breakdown per coach</h2></div>
+        <div id="coachCatTable"></div>
+      </div>
+    </div>
+
+    <div id="bySport" class="tabpanel" style="display:none">
+      <div class="section">
+        <div class="section-head"><h2 id="headingSecondary">Spending by sport</h2></div>
+        <div id="sportBars"></div>
+      </div>
+    </div>
+
+    <div id="byCategory" class="tabpanel" style="display:none">
+      <div class="section">
+        <div class="section-head">
+          <h2 id="headingCategory">Spending by expense category</h2>
+          <div class="filters">
+            <div id="catCoachNameFilter" class="coach-checkbox-list"></div>
+          </div>
+        </div>
+        <div class="cat-toolbar">
+          <span id="catSummary" class="cat-summary"></span>
+        </div>
+        <div id="catProfiles" class="cat-profiles"></div>
+      </div>
+    </div>
+
+    <div id="trips" class="tabpanel" style="display:none">
+      <div class="section">
+        <div class="section-head">
+          <h2 id="headingDetail">All trips</h2>
+          <div class="filters">
+            <select id="tripCoachFilter" onchange="renderTrips()"><option value="">All coaches</option></select>
+            <select id="tripCoachNameFilter" onchange="renderTrips()"><option value="">All coach names</option></select>
+            <select id="tripSportFilter" onchange="renderTrips()"><option value="">All sports</option></select>
+            <select id="tripCatFilter" onchange="renderTrips()"><option value="">All categories</option></select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th id="thTrip" style="width:110px">Trip ID</th>
+              <th id="thCoach" style="width:130px">Coach</th>
+              <th id="thCoachName" style="width:150px">Coach Name</th>
+              <th id="thSport" style="width:110px">Sport</th>
+              <th id="thCat" style="width:140px">Expense type</th>
+              <th id="thAmt" style="width:90px;text-align:right">Amount</th>
+            </tr></thead>
+            <tbody id="tripBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <span id="tripCount" style="font-size:12px;color:var(--color-text-tertiary)"></span>
+          <button class="clear-btn" onclick="clearData()">Clear all data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+let allRows = [];
+let activeSheet = '';
+let activeLabels = {trip:'Expense ID',coach:'Coach',coachName:'Coach Name',sport:'Group',cat:'Category',amt:'Amount'};
+const CAT_COLORS = {
+  'Lodging/Hotel':          '#134D87',  // was #185FA5 — deeper blue
+  'Meals':                  '#0A5A45',  // was #0F6E56 — darker teal
+  'Transportation/Mileage': '#6B3F08',  // was #854F0B — richer brown
+  'Fuel':                   '#7A2943',  // was #993556 — muted rose
+  'Other':                  '#413A94',  // was #534AB7 — subdued indigo
+};
+
+const BAR_COLORS = [
+  '#2A6AAD',  // was #378ADD — muted steel blue
+  '#167A5B',  // was #1D9E75 — darker emerald
+  '#C07E1A',  // was #EF9F27 — burnt amber
+  '#A83F63',  // was #D4537E — muted rose
+  '#6460B8',  // was #7F77DD — softer violet
+  '#4E7A1A',  // was #639922 — olive green
+  '#AD4725',  // was #D85A30 — terracotta
+  '#955E10',  // was #BA7517 — dark goldenrod
+];
+let catPieCharts = [];
+
+function cleanAmt(v){
+  if(typeof v==='number') return v;
+  if(!v) return 0;
+  return parseFloat(String(v).replace(/[$,\s]/g,'').replace(/\(([^)]+)\)/,'-$1'))||0;
+}
+
+function normHeader(v){
+  return (v||'')
+    .toString()
+    .toLowerCase()
+    .replace(/[_-]/g,' ')
+    .replace(/[^a-z0-9\s]/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function inferCols(headers){
+  const h=headers.map(normHeader);
+  const byExact=(name)=>{
+    const idx=h.indexOf(normHeader(name));
+    return idx>=0?idx:null;
+  };
+
+  // Explicit support for the workbook Raw Data template headers.
+  const rawTemplate={
+    trip: byExact('Report ID'),
+    reportName: byExact('Report Name'),
+    sport: byExact('Sport'),
+    coach: byExact('Coach Name'),
+    coachName: byExact('Coach Name'),
+    recruiting: byExact('Recruiting (Yes/No)'),
+    cat: byExact('Expense Type'),
+    amt: byExact('Approved Amount')
+  };
+  if([rawTemplate.trip,rawTemplate.sport,rawTemplate.coach,rawTemplate.cat,rawTemplate.amt].every(v=>v!==null)){
+    return rawTemplate;
+  }
+
+  const find=(terms)=>{let i=h.findIndex(c=>terms.some(t=>c.includes(t)));return i>=0?i:null};
+  return {
+    trip: find(['trip id','trip number','expense id','transaction id','report id','id','reference']),
+    reportName: find(['report name','trip name','description','report title','name']),
+    coach: find(['coach id','employee id','traveler id','vendor id','merchant id','payee id','cardholder id','staff id','person id','coach','employee','traveler','vendor','merchant','payee','cardholder','staff','person']),
+    coachName: find(['coach name','employee name','traveler name','staff name','person name','full name','name']),
+    recruiting: find(['recruiting','recruiting yesno','recruiting yn']),
+    sport: find(['sport','team','program','activity','department','project','cost center','location']),
+    cat: find(['expense type','expense category','category','type','class']),
+    amt: find(['approved amount','amount','expense amount','amt','total','cost','price','debit','value'])
+  };
+}
+
+function scoreCols(cols){
+  return [cols.coach,cols.coachName,cols.sport,cols.cat,cols.amt,cols.trip,cols.recruiting].filter(v=>v!==null).length;
+}
+
+function detectHeaderRow(rows,maxScan=25){
+  let best={idx:0,score:-1};
+  const limit=Math.min(rows.length,maxScan);
+  for(let i=0;i<limit;i++){
+    const r=rows[i]||[];
+    const cols=inferCols(r);
+    const score=scoreCols(cols);
+    if(score>best.score){
+      best={idx:i,score};
+    }
+  }
+  return best;
+}
+
+function pickFirstExpenseSheetRows(wb){
+  let fallbackRows=[];
+  let fallbackSheet='';
+  wb.SheetNames.forEach(name=>{
+    if(fallbackRows.length) return;
+    const ws=wb.Sheets[name];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+    if(!rows.length) return;
+    if(!fallbackRows.length){
+      fallbackRows=rows;
+      fallbackSheet=name;
+    }
+    const headerMeta=detectHeaderRow(rows);
+    const sliced=rows.slice(headerMeta.idx);
+    if(sliced.length<2) return;
+    const cols=inferCols(sliced[0]);
+    if(cols.amt===null) return;
+
+    const sample=sliced.slice(1,Math.min(sliced.length,60));
+    const amountHits=sample.filter(r=>{
+      const raw=cols.amt!==null?r[cols.amt]:null;
+      const n=cleanAmt(raw);
+      return Number.isFinite(n) && String(raw||'').trim()!=='';
+    }).length;
+    const score=scoreCols(cols);
+    if(score>=2 && amountHits>=3){
+      fallbackRows=sliced;
+      fallbackSheet=name;
+    }
+  });
+  return {rows:fallbackRows,sheet:fallbackSheet};
+}
+
+function parseData(rows){
+  if(!rows||rows.length<2) return {records:[],labels:{...activeLabels}};
+  const headerMeta=detectHeaderRow(rows);
+  const sliced=rows.slice(headerMeta.idx);
+  if(sliced.length<2) return {records:[],labels:{...activeLabels}};
+  const headers=sliced[0];
+  const cols=inferCols(headers);
+  if(cols.amt===null) return {records:[],labels:{...activeLabels}};
+  const labels={
+    trip: cols.trip!==null?String(headers[cols.trip]||'').trim()||'Expense ID':'Expense ID',
+    coach: cols.coach!==null?String(headers[cols.coach]||'').trim()||'Coach':'Coach',
+    coachName: cols.coachName!==null?String(headers[cols.coachName]||'').trim()||'Coach Name':'Coach Name',
+    sport: cols.sport!==null?String(headers[cols.sport]||'').trim()||'Group':'Group',
+    cat: cols.cat!==null?String(headers[cols.cat]||'').trim()||'Category':'Category',
+    amt: cols.amt!==null?String(headers[cols.amt]||'').trim()||'Amount':'Amount'
+  };
+  const results=[];
+  for(let i=1;i<sliced.length;i++){
+    const r=sliced[i];
+    if(!r||r.every(c=>!c)) continue;
+
+    const coachVal=cols.coach!==null?String(r[cols.coach]||'').trim():'';
+    const coachNameVal=cols.coachName!==null?String(r[cols.coachName]||'').trim():'';
+    const sportVal=cols.sport!==null?String(r[cols.sport]||'').trim():'';
+    const catVal=cols.cat!==null?String(r[cols.cat]||'').trim():'';
+    const recruitingVal=cols.recruiting!==null?String(r[cols.recruiting]||'').trim().toLowerCase():'';
+    if(/^total$/i.test(coachVal)||/^total$/i.test(coachNameVal)||/^total$/i.test(sportVal)||/^total$/i.test(catVal)) continue;
+
+    const amt=cleanAmt(cols.amt!==null?r[cols.amt]:null);
+    if(!amt&&amt!==0) continue;
+    const normalizedCoach=coachVal||coachNameVal||'Unknown';
+    const normalizedCoachName=coachNameVal||coachVal||'Unknown';
+    results.push({
+      trip: cols.trip!==null?(r[cols.trip]||'Unknown'):'Unknown',
+      reportName: cols.reportName!==null?String(r[cols.reportName]||'').trim():'',
+      coach: normalizedCoach,
+      coachName: normalizedCoachName,
+      sport: cols.sport!==null?(r[cols.sport]||'Unknown'):'Unknown',
+      cat: cols.cat!==null?(r[cols.cat]||'Other'):'Other',
+      recruiting: recruitingVal==='y'||recruitingVal==='yes'||recruitingVal==='true',
+      amt: amt
+    });
+  }
+  return {records:results,labels};
+}
+
+function fmt(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function groupBy(arr,key){return arr.reduce((m,r)=>{(m[r[key]]=m[r[key]]||[]).push(r);return m},{})}
+function sumAmt(arr){return arr.reduce((s,r)=>s+r.amt,0)}
+function sportColorMapFromRows(rows){
+  const sports=[...new Set(rows.map(r=>String(r.sport||'Unknown')).filter(Boolean))].sort();
+  const colorMap={};
+  sports.forEach((sport,i)=>{colorMap[sport]=BAR_COLORS[i%BAR_COLORS.length]});
+  return colorMap;
+}
+function legendHTML(colorMap){
+  const sports=Object.keys(colorMap);
+  if(!sports.length) return '';
+  return `<div class="chart-legend">${sports.map(s=>`<span class="legend-item"><span class="legend-swatch" style="background:${colorMap[s]}"></span>${s}</span>`).join('')}</div>`;
+}
+
+function clearCatPieCharts(){
+  catPieCharts.forEach(ch=>ch.destroy());
+  catPieCharts=[];
+}
+
+function createCatPie(canvasId,items,total){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas||typeof Chart==='undefined') return;
+  const labels=items.map(i=>i.key);
+  const values=items.map(i=>i.val);
+  const colors=items.map((i,idx)=>CAT_COLORS[i.key]||BAR_COLORS[idx%BAR_COLORS.length]);
+  const chart=new Chart(canvas.getContext('2d'),{
+    type:'pie',
+    data:{labels,datasets:[{data:values,backgroundColor:colors,borderColor:'#FFFFFF',borderWidth:2}]},
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,usePointStyle:true,pointStyle:'circle'}},
+        tooltip:{callbacks:{label:(c)=>{const pct=total>0?((c.parsed/total)*100):0;return `${c.label}: ${fmt(c.parsed||0)} (${pct.toFixed(1)}%)`;}}}
+      }
+    }
+  });
+  catPieCharts.push(chart);
+}
+
+function buildCategoryProfile(name,rows){
+  const byCat=groupBy(rows,'cat');
+  const items=Object.entries(byCat).map(([k,v])=>({key:k,val:sumAmt(v)})).sort((a,b)=>b.val-a.val);
+  return {name,rows,items,total:sumAmt(rows)};
+}
+
+function categoryProfileHTML(profile,canvasId,paletteFn){
+  const maxVal=profile.items.length?profile.items[0].val:0;
+  const bars=profile.items.length
+    ? barHTML(profile.items,maxVal,paletteFn)
+    : '<div class="empty" style="padding:1rem 0">No data</div>';
+  return `<div class="cat-profile-card"><div class="cat-profile-head"><span class="cat-profile-name">${profile.name}</span><span class="cat-profile-total">${fmt(profile.total)} • ${profile.rows.length} rows</span></div><div class="cat-profile-viz"><div class="cat-pie-wrap"><div class="cat-pie-title">Category Mix</div><canvas id="${canvasId}" height="240"></canvas></div><div>${bars}</div></div></div>`;
+}
+
+function populateFilter(id,vals,label){
+  const el=document.getElementById(id);
+  const prev=el.multiple?new Set(Array.from(el.selectedOptions).map(o=>o.value)):el.value;
+  el.innerHTML='';
+  if(!el.multiple){
+    el.innerHTML='<option value="">All '+label+'</option>';
+  }
+  vals.forEach(v=>{
+    const o=document.createElement('option');
+    o.value=v;
+    o.textContent=v;
+    if(el.multiple && prev.has(v)) o.selected=true;
+    el.appendChild(o);
+  });
+  if(!el.multiple && vals.includes(prev)) el.value=prev;
+}
+
+function populateCoachCheckboxes(vals){
+  const root=document.getElementById('catCoachNameFilter');
+  const prevOverallChecked=root.querySelector('#catSchoolTotalToggle')?root.querySelector('#catSchoolTotalToggle').checked:true;
+  const prevChecked=new Set(Array.from(root.querySelectorAll('input[type="checkbox"]:checked')).map(i=>i.value));
+  root.innerHTML='';
+  const overallLabel=document.createElement('label');
+  overallLabel.className='coach-check-option coach-check-option--all';
+  const overallInput=document.createElement('input');
+  overallInput.type='checkbox';
+  overallInput.id='catSchoolTotalToggle';
+  overallInput.checked=prevOverallChecked;
+  overallInput.addEventListener('change',renderCat);
+  const overallText=document.createElement('span');
+  overallText.textContent='Total';
+  overallLabel.appendChild(overallInput);
+  overallLabel.appendChild(overallText);
+  root.appendChild(overallLabel);
+  vals.forEach(name=>{
+    const label=document.createElement('label');
+    label.className='coach-check-option';
+    const input=document.createElement('input');
+    input.type='checkbox';
+    input.value=name;
+    input.checked=prevChecked.has(name);
+    input.addEventListener('change',renderCat);
+    const text=document.createElement('span');
+    text.textContent=name;
+    label.appendChild(input);
+    label.appendChild(text);
+    root.appendChild(label);
+  });
+}
+
+function getSelectedCoachNames(){
+  return Array.from(document.querySelectorAll('#catCoachNameFilter input[type="checkbox"]:checked'))
+    .filter(i=>i.id!=='catSchoolTotalToggle')
+    .map(i=>i.value);
+}
+
+function isSchoolTotalSelected(){
+  const el=document.getElementById('catSchoolTotalToggle');
+  return el?el.checked:true;
+}
+
+function buildFilters(){
+  const coaches=[...new Set(allRows.map(r=>r.coach))].sort();
+  const coachNames=[...new Set(allRows.map(r=>r.coachName))].sort();
+  const sports=[...new Set(allRows.map(r=>r.sport))].sort();
+  const cats=[...new Set(allRows.map(r=>r.cat))].sort();
+  populateFilter('coachSportFilter',sports,activeLabels.sport);
+  populateCoachCheckboxes(coachNames);
+  populateFilter('tripCoachFilter',coaches,activeLabels.coach);
+  populateFilter('tripCoachNameFilter',coachNames,activeLabels.coachName);
+  populateFilter('tripSportFilter',sports,activeLabels.sport);
+  populateFilter('tripCatFilter',cats,activeLabels.cat);
+}
+
+function applyDynamicLabels(){
+  const coachL=activeLabels.coach;
+  const coachNameL=activeLabels.coachName;
+  const sportL=activeLabels.sport;
+  const catL=activeLabels.cat;
+  const tripL=activeLabels.trip;
+  const amtL=activeLabels.amt;
+  const sheetSuffix=activeSheet?' ('+activeSheet+')':'';
+
+  document.getElementById('tabPrimary').textContent='By '+coachL;
+  document.getElementById('tabSecondary').textContent='By '+sportL;
+  document.getElementById('tabCategory').textContent='By '+catL;
+  document.getElementById('tabDetail').textContent='Transactions';
+
+  document.getElementById('headingPrimary').textContent=coachL+' spend by '+sportL.toLowerCase();
+  document.getElementById('headingPrimaryBreakdown').textContent=catL+' breakdown per '+coachL.toLowerCase();
+  document.getElementById('headingSecondary').textContent='Spending by '+sportL.toLowerCase();
+  document.getElementById('headingCategory').textContent='Spending by '+catL.toLowerCase();
+  document.getElementById('headingDetail').textContent='All transactions'+sheetSuffix;
+
+  document.getElementById('thTrip').textContent=tripL;
+  document.getElementById('thCoach').textContent=coachL;
+  document.getElementById('thCoachName').textContent=coachNameL;
+  document.getElementById('thSport').textContent=sportL;
+  document.getElementById('thCat').textContent=catL;
+  document.getElementById('thAmt').textContent=amtL;
+}
+
+function renderMetrics(){
+  const total=sumAmt(allRows);
+  const coaches=new Set(allRows.map(r=>r.coach)).size;
+  const coachNames=new Set(allRows.map(r=>r.coachName)).size;
+  const sports=new Set(allRows.map(r=>r.sport)).size;
+  const trips=new Set(allRows.map(r=>r.trip)).size;
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="label">Total ${activeLabels.amt.toLowerCase()}</div><div class="value">${fmt(total)}</div></div>
+    <div class="metric"><div class="label">${activeLabels.coach}</div><div class="value">${coaches}</div></div>
+    <div class="metric"><div class="label">${activeLabels.coachName}</div><div class="value">${coachNames}</div></div>
+    <div class="metric"><div class="label">${activeLabels.trip}</div><div class="value">${trips}</div></div>
+  `;
+}
+
+function barHTML(items,maxVal,colorFn,labelFn){
+  return items.map((item,i)=>{
+    const pct=maxVal>0?(item.val/maxVal*100):0;
+    const col=typeof colorFn==='function'?colorFn(item.key,i):BAR_COLORS[i%BAR_COLORS.length];
+    const dataLabel=typeof labelFn==='function'?labelFn(item):fmt(item.val);
+    return `<div class="bar-row">
+      <div class="bar-label" title="${item.key}">${item.key}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${col}"><span class="bar-data-label">${dataLabel}</span></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderCoach(){
+  const sport=document.getElementById('coachSportFilter').value;
+  const rows=sport?allRows.filter(r=>r.sport===sport):allRows;
+  const bySport=groupBy(rows,'sport');
+  const groupedSports=Object.entries(bySport)
+    .map(([sportName,sportRows])=>({sportName,sportRows,total:sumAmt(sportRows)}))
+    .sort((a,b)=>b.total-a.total);
+  if(!groupedSports.length){
+    document.getElementById('coachSportTable').innerHTML='<div class="empty">No data</div>';
+  }else{
+    const rowsHtml=groupedSports.map(({sportName,sportRows,total})=>{
+      const coachRows=Object.entries(groupBy(sportRows,'coachName'))
+        .map(([coachName,coachGroupRows])=>({coachName,coachGroupRows,spend:sumAmt(coachGroupRows)}))
+        .sort((a,b)=>b.spend-a.spend)
+        .map(({coachName,coachGroupRows,spend})=>{
+          const pct=total>0?(spend/total)*100:0;
+          const coachRowsWithReport=coachGroupRows.map(r=>({
+            ...r,
+            reportDisplay: String(r.reportName||'').trim()||String(r.trip||'Unknown')
+          }));
+          const reportRows=Object.entries(groupBy(coachRowsWithReport,'reportDisplay'))
+            .map(([reportName,reportGroupRows])=>({reportName,reportSpend:sumAmt(reportGroupRows)}))
+            .sort((a,b)=>b.reportSpend-a.reportSpend)
+            .map(({reportName,reportSpend})=>{
+              return `<tr class="report-grandchild-row">
+                <td></td>
+                <td></td>
+                <td><span class="report-grandchild-name">${reportName}</span></td>
+                <td style="text-align:right"><span class="amount-pop">${fmt(reportSpend)}</span></td>
+                <td style="text-align:right">—</td>
+              </tr>`;
+            }).join('');
+          return `<tr class="coach-child-row">
+            <td></td>
+            <td><span class="coach-child-name">${coachName}</span></td>
+            <td>Coach subtotal</td>
+            <td style="text-align:right"><span class="amount-pop">${fmt(spend)}</span></td>
+            <td style="text-align:right"><span class="pct-cell"><span>${pct.toFixed(1)}%</span><span class="pct-mini"><span class="pct-mini-fill" style="width:${Math.min(pct,100).toFixed(1)}%"></span></span></span></td>
+          </tr>${reportRows}`;
+        }).join('');
+      return `<tr class="sport-parent-row">
+        <td><span class="chip">${sportName}</span></td>
+        <td>Sport total</td>
+        <td></td>
+        <td style="text-align:right"><span class="amount-pop">${fmt(total)}</span></td>
+        <td style="text-align:right">100.0%</td>
+      </tr>${coachRows}`;
+    }).join('');
+    document.getElementById('coachSportTable').innerHTML=`<div style="overflow-x:auto"><table class="coach-hier-table"><thead><tr><th>${activeLabels.sport}</th><th>${activeLabels.coachName}</th><th>Report Name</th><th style="text-align:right">Total ${activeLabels.amt}</th><th style="text-align:right">% of sport</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+  }
+
+  const byCoach=groupBy(rows,'coach');
+  const items=Object.entries(byCoach).map(([k,v])=>({key:k,val:sumAmt(v)})).sort((a,b)=>b.val-a.val);
+
+  const cats=[...new Set(allRows.map(r=>r.cat))].sort();
+  const coaches=items.map(i=>i.key);
+  let thead='<th style="width:130px">'+activeLabels.coach+'</th>'+cats.map(c=>`<th style="text-align:right;width:110px">${c}</th>`).join('')+'<th style="text-align:right;width:90px">Total '+activeLabels.amt+'</th>';
+  let tbody=coaches.map(coach=>{
+    const cr=rows.filter(r=>r.coach===coach);
+    const tds=cats.map(c=>{const s=sumAmt(cr.filter(r=>r.cat===c));return`<td style="text-align:right">${s>0?`<span class="amount-pop">${fmt(s)}</span>`:'—'}</td>`}).join('');
+    return`<tr><td>${coach}</td>${tds}<td style="text-align:right"><span class="amount-pop">${fmt(sumAmt(cr))}</span></td></tr>`;
+  }).join('');
+  document.getElementById('coachCatTable').innerHTML=`<div style="overflow-x:auto"><table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
+}
+
+function renderSport(){
+  const bySport=groupBy(allRows,'sport');
+  const items=Object.entries(bySport)
+    .map(([key,rows])=>{
+      const total=sumAmt(rows);
+      const recruitingRows=rows.filter(r=>r.recruiting);
+      const recruiting=sumAmt(recruitingRows);
+      const nonRecruiting=Math.max(total-recruiting,0);
+      return {key,total,recruiting,nonRecruiting};
+    })
+    .sort((a,b)=>b.total-a.total);
+  if(!items.length){
+    document.getElementById('sportBars').innerHTML='<div class="empty">No data</div>';
+    return;
+  }
+  const html=[
+    '<div class="split-legend">',
+    '<span class="split-pill"><span class="split-dot split-rec"></span>Recruiting</span>',
+    '<span class="split-pill"><span class="split-dot split-non"></span>Team Travel</span>',
+    '</div>'
+  ];
+  items.forEach(item=>{
+    const recPct=item.total>0?(item.recruiting/item.total)*100:0;
+    const nonPct=item.total>0?(item.nonRecruiting/item.total)*100:0;
+    html.push(`
+      <div class="sport-mix-card">
+        <div class="sport-mix-head">
+          <span class="sport-mix-name">${item.key}</span>
+          <span class="sport-mix-total">${fmt(item.total)}</span>
+        </div>
+        <div class="split-track">
+          <div class="split-seg split-rec" style="width:${recPct.toFixed(1)}%">${recPct>=12?recPct.toFixed(1)+'%':''}</div>
+          <div class="split-seg split-non" style="width:${nonPct.toFixed(1)}%">${nonPct>=12?nonPct.toFixed(1)+'%':''}</div>
+        </div>
+        <div class="sport-mix-meta">
+          <span>Recruiting: ${fmt(item.recruiting)} (${recPct.toFixed(1)}%)</span>
+          <span>Team Travel: ${fmt(item.nonRecruiting)} (${nonPct.toFixed(1)}%)</span>
+        </div>
+      </div>
+    `);
+  });
+  document.getElementById('sportBars').innerHTML=html.join('');
+}
+
+function renderCat(){
+  const allCoachNames=[...new Set(allRows.map(r=>r.coachName))].sort();
+  const selectedCoachNames=getSelectedCoachNames();
+  let includeSchoolTotal=isSchoolTotalSelected();
+  const profilesRoot=document.getElementById('catProfiles');
+  clearCatPieCharts();
+
+  if(!includeSchoolTotal && !selectedCoachNames.length){
+    const overallToggle=document.getElementById('catSchoolTotalToggle');
+    if(overallToggle) overallToggle.checked=true;
+    includeSchoolTotal=true;
+  }
+
+  const profileData=[];
+  if(includeSchoolTotal || !selectedCoachNames.length){
+    profileData.push({canvasId:'schoolCatPie',profile:buildCategoryProfile('School total',allRows)});
+  }
+  selectedCoachNames.forEach((name,idx)=>{
+    profileData.push({canvasId:`coachCatPie_${idx}`,profile:buildCategoryProfile(name,allRows.filter(r=>r.coachName===name))});
+  });
+
+  const grandTotal=includeSchoolTotal?sumAmt(allRows):profileData.reduce((s,p)=>s+p.profile.total,0);
+  const grandRows=includeSchoolTotal?allRows.length:profileData.reduce((s,p)=>s+p.profile.rows.length,0);
+  document.getElementById('catSummary').textContent=includeSchoolTotal
+    ? `Total • ${allCoachNames.length} ${activeLabels.coachName.toLowerCase()}${allCoachNames.length>1?'s':''} • ${grandRows} rows • ${fmt(grandTotal)}`
+    : `${selectedCoachNames.length} selected ${activeLabels.coachName.toLowerCase()}${selectedCoachNames.length>1?'s':''} • ${grandRows} rows • ${fmt(grandTotal)}`;
+
+  profilesRoot.innerHTML=profileData.map((entry)=>{
+    return categoryProfileHTML(entry.profile,entry.canvasId,(key,i)=>CAT_COLORS[key]||BAR_COLORS[i%BAR_COLORS.length]);
+  }).join('');
+
+  profileData.forEach((entry)=>createCatPie(entry.canvasId,entry.profile.items,entry.profile.total));
+}
+
+function renderTrips(){
+  const coach=document.getElementById('tripCoachFilter').value;
+  const coachName=document.getElementById('tripCoachNameFilter').value;
+  const sport=document.getElementById('tripSportFilter').value;
+  const cat=document.getElementById('tripCatFilter').value;
+  let rows=allRows;
+  if(coach) rows=rows.filter(r=>r.coach===coach);
+  if(coachName) rows=rows.filter(r=>r.coachName===coachName);
+  if(sport) rows=rows.filter(r=>r.sport===sport);
+  if(cat) rows=rows.filter(r=>r.cat===cat);
+  const tbody=rows.slice(0,500).map(r=>`<tr>
+    <td><span class="badge" style="background:#EEF2FF;color:#3730A3">${r.trip}</span></td>
+    <td>${r.coach}</td>
+    <td>${r.coachName}</td>
+    <td>${r.sport}</td>
+    <td><span class="chip">${r.cat}</span></td>
+    <td style="text-align:right"><span class="amount-pop">${fmt(r.amt)}</span></td>
+  </tr>`).join('');
+  document.getElementById('tripBody').innerHTML=tbody||'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--color-text-tertiary)">No matching rows</td></tr>';
+  document.getElementById('tripCount').textContent=`Showing ${Math.min(rows.length,500)} of ${rows.length} rows`;
+}
+
+function renderAll(){
+  applyDynamicLabels();
+  renderMetrics();buildFilters();renderCoach();renderSport();renderCat();renderTrips();
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.tabpanel').forEach(p=>p.style.display='none');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).style.display='';
+  btn.classList.add('active');
+}
+
+function loadRows(rows,sheetName){
+  const parsed=parseData(rows);
+  if(!parsed.records.length){alert('No data found. Check that your expense table includes an amount column.');return;}
+  activeSheet=sheetName||activeSheet;
+  activeLabels=parsed.labels;
+  allRows=[...allRows,...parsed.records];
+  document.getElementById('uploadZone').style.display='none';
+  document.getElementById('dashboard').style.display='';
+  renderAll();
+}
+
+function readWorkbookFile(file,onRows){
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const data=new Uint8Array(ev.target.result);
+    const wb=XLSX.read(data,{type:'array'});
+    const picked=pickFirstExpenseSheetRows(wb);
+    onRows(picked.rows,picked.sheet);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+document.getElementById('fileInput').addEventListener('change',function(e){
+  const file=e.target.files[0];if(!file)return;
+  readWorkbookFile(file,loadRows);
+  this.value='';
+});
+
+const dropZone=document.getElementById('uploadZone');
+dropZone.addEventListener('click',()=>document.getElementById('fileInput').click());
+dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.style.background='var(--color-background-secondary)'});
+dropZone.addEventListener('dragleave',()=>dropZone.style.background='');
+dropZone.addEventListener('drop',e=>{
+  e.preventDefault();dropZone.style.background='';
+  const file=e.dataTransfer.files[0];if(!file)return;
+  readWorkbookFile(file,loadRows);
+});
+
+function clearData(){allRows=[];document.getElementById('uploadZone').style.display='';document.getElementById('dashboard').style.display='none';}
+
+function loadDemo(){
+  const coaches=['Smith, J.','Rivera, M.','Johnson, T.','Chen, L.','Williams, K.'];
+  const sports=['Basketball','Soccer','Swimming','Track & Field','Volleyball'];
+  const cats=['Lodging/Hotel','Meals','Transportation/Mileage','Fuel','Other'];
+  const rows=[['Trip ID','Coach','Coach Name','Sport','Expense Type','Amount']];
+  let tripNum=1000;
+  coaches.forEach((coach,ci)=>{
+    sports.slice(0,3).forEach((sport,si)=>{
+      const tripId='TRP-'+(tripNum++);
+      cats.forEach(cat=>{
+        const base=cat==='Lodging/Hotel'?200:cat==='Meals'?45:cat==='Fuel'?55:cat==='Transportation/Mileage'?80:30;
+        const amt='$'+(base+Math.floor(Math.random()*base*0.6)).toFixed(2);
+        rows.push([tripId,'C-'+(ci+1),coach,sport,cat,amt]);
+      });
+    });
+  });
+  loadRows(rows);
+}
+</script>
